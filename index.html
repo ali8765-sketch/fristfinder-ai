@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>FristFinder — German letter deadline review</title>
+    <style>
+      :root {
+        --ink: #172239;
+        --muted: #526079;
+        --paper: #f7f5ef;
+        --white: #fffefa;
+        --line: #d8dce2;
+        --blue: #193fc9;
+        --pale: #eaf0ff;
+        --mint: #daf4e6;
+        --green: #145b41;
+        --amber: #fff0cd;
+        --brown: #754500;
+        --r: 15px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+      button,
+      textarea,
+      input {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+        color: inherit;
+      }
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+      button:focus-visible,
+      textarea:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
+      }
+      button {
+        touch-action: manipulation;
+      }
+      svg {
+        display: block;
+        width: 19px;
+        height: 19px;
+        flex: none;
+      }
+      .wrap {
+        max-width: 1320px;
+        margin: auto;
+        padding-inline: 32px;
+      }
+      .top {
+        border-bottom: 1px solid var(--line);
+      }
+      .bar,
+      .brand,
+      .head,
+      .actions,
+      .demos,
+      .flags,
+      .export,
+      .dialog-foot {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .bar {
+        height: 63px;
+        justify-content: space-between;
+      }
+      .brand {
+        gap: 9px;
+        font-size: 19px;
+        font-weight: 780;
+        letter-spacing: -0.05em;
+      }
+      .brand svg {
+        width: 34px;
+        height: 34px;
+      }
+      .offline {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--mint);
+        color: var(--green);
+        border-radius: 100px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .offline::before,
+      .mark {
+        content: "";
+        width: 8px;
+        height: 8px;
+        background: currentColor;
+        border-radius: 50%;
+        flex: none;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 36px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--white);
+        padding: 5px 11px;
+        font-size: 13px;
+        font-weight: 680;
+        white-space: nowrap;
+      }
+      .quiet {
+        background: transparent;
+        border-color: transparent;
+      }
+      .btn:hover:not(:disabled) {
+        background: var(--pale);
+        color: var(--blue);
+      }
+      .primary {
+        background: var(--blue);
+        color: white;
+        border-color: var(--blue);
+      }
+      .primary:hover:not(:disabled) {
+        background: #12319f;
+        color: white;
+      }
+      .hero {
+        padding-block: 26px 19px;
+      }
+      .eyebrow,
+      .panel-index,
+      .demo-label {
+        color: var(--blue);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+      .hero h1 {
+        font-size: clamp(34px, 5vw, 63px);
+        line-height: 1.04;
+        letter-spacing: -0.069em;
+        margin: 4px 0 7px;
+      }
+      .hero p,
+      .meta,
+      .reason,
+      .footnote {
+        color: var(--muted);
+        margin: 0;
+      }
+      .hero p {
+        font-size: 16px;
+      }
+      .demos {
+        margin-bottom: 13px;
+        flex-wrap: wrap;
+      }
+      .segments {
+        display: flex;
+        gap: 3px;
+        flex-wrap: wrap;
+        padding: 3px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #eeede7;
+      }
+      .segments .btn {
+        min-height: 31px;
+        border-color: transparent;
+        background: transparent;
+      }
+      .segments [aria-pressed="true"] {
+        background: var(--white);
+        color: var(--blue);
+        border-color: #ccd5ed;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+      }
+      .panel {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+        overflow: hidden;
+      }
+      .head {
+        min-height: 70px;
+        justify-content: space-between;
+        padding: 11px 15px;
+        border-bottom: 1px solid var(--line);
+        flex-wrap: wrap;
+      }
+      .head h2 {
+        margin: 0;
+        font-size: 21px;
+        line-height: 1.2;
+        letter-spacing: -0.035em;
+      }
+      .actions {
+        gap: 3px;
+        flex-wrap: wrap;
+      }
+      .paper {
+        width: 100%;
+        flex: 1;
+        min-height: 370px;
+        resize: none;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        padding: 17px 18px;
+        font:
+          14px/1.65 ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+      }
+      .paper:focus-visible {
+        outline-offset: -4px;
+      }
+      .meta {
+        font-size: 12px;
+      }
+      .tail {
+        border-top: 1px solid var(--line);
+        padding: 10px 15px;
+      }
+      .list {
+        list-style: none;
+        padding: 10px;
+        margin: 0;
+        min-height: 295px;
+        max-height: 500px;
+        overflow: auto;
+        flex: 1;
+      }
+      .list li + li {
+        margin-top: 7px;
+      }
+      .card {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 61px minmax(0, 1fr) 18px;
+        gap: 11px;
+        align-items: center;
+        text-align: left;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: transparent;
+        padding: 8px;
+      }
+      .card:hover,
+      .card[aria-pressed="true"] {
+        border-color: var(--blue);
+        background: #f5f7ff;
+      }
+      .card:focus-visible {
+        outline-offset: -3px;
+      }
+      .date {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        min-height: 60px;
+        border-radius: 7px;
+        background: var(--mint);
+        color: var(--green);
+        line-height: 1.1;
+      }
+      .date b {
+        font-size: 23px;
+        letter-spacing: -0.06em;
+      }
+      .date small {
+        font-size: 10px;
+        font-weight: 760;
+        text-transform: uppercase;
+        letter-spacing: 0.045em;
+        margin-top: 3px;
+      }
+      .appointment .date {
+        background: var(--pale);
+        color: var(--blue);
+      }
+      .appointment .flags {
+        color: var(--blue);
+      }
+      .review .date {
+        background: var(--amber);
+        color: var(--brown);
+      }
+      .issued .date {
+        background: #edf0f5;
+        color: #48556e;
+      }
+      .flags {
+        gap: 6px;
+        color: var(--green);
+        font-size: 10px;
+        font-weight: 820;
+        text-transform: uppercase;
+        letter-spacing: 0.085em;
+      }
+      .review .flags {
+        color: var(--brown);
+      }
+      .review .mark {
+        border-radius: 1px;
+        transform: rotate(45deg);
+        width: 7px;
+        height: 7px;
+      }
+      .issued .flags {
+        color: #48556e;
+      }
+      .issued .mark {
+        border-radius: 1px;
+      }
+      .match {
+        display: block;
+        font-weight: 720;
+        overflow-wrap: anywhere;
+      }
+      .reason {
+        display: block;
+        font-size: 12px;
+      }
+      .arrow {
+        color: var(--blue);
+      }
+      .empty {
+        color: var(--muted);
+        padding: 24px 12px;
+      }
+      .export {
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+      }
+      .export label {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        font-size: 13px;
+      }
+      .export input {
+        accent-color: var(--blue);
+        margin: 3px 0 0;
+        width: 16px;
+        height: 16px;
+        flex: none;
+      }
+      .export .meta {
+        flex-basis: 100%;
+      }
+      .footnote {
+        padding: 10px 0 17px;
+        font-size: 12px;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      dialog {
+        background: var(--white);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+        width: min(540px, calc(100% - 24px));
+        padding: 20px;
+      }
+      dialog::backdrop {
+        background: #17223980;
+      }
+      dialog h2 {
+        margin: 0 0 8px;
+        letter-spacing: -0.04em;
+      }
+      dialog p {
+        margin: 0 0 12px;
+      }
+      dialog textarea {
+        width: 100%;
+        min-height: 140px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        resize: vertical;
+      }
+      .dialog-foot {
+        justify-content: flex-end;
+        margin-top: 10px;
+      }
+      @media (max-width: 820px) {
+        .wrap {
+          padding-inline: 16px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .paper {
+          min-height: 270px;
+          resize: vertical;
+        }
+        .list {
+          min-height: 0;
+          max-height: none;
+        }
+        .hero {
+          padding-top: 21px;
+        }
+        .bar {
+          height: 56px;
+        }
+      }
+      @media (max-width: 400px) {
+        .wrap {
+          padding-inline: 10px;
+        }
+        .bar,
+        .bar .actions {
+          gap: 4px;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        .brand svg {
+          width: 28px;
+        }
+        .offline {
+          padding-inline: 6px;
+        }
+        .head,
+        .tail {
+          padding-inline: 10px;
+        }
+      }
+      .paper::selection {
+        background: #c9dcff;
+        color: #122d7c;
+      }
+      @media (min-width: 1000px) {
+        .paper {
+          font-size: 15px;
+          line-height: 1.75;
+          padding: 22px;
+        }
+      }
+      @media (max-width: 820px) {
+        .arrow {
+          transform: rotate(90deg);
+        }
+        .paper {
+          font-size: 16px;
+          min-height: 320px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg aria-hidden="true" width="0" height="0" style="position: absolute">
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path
+          d="M19 12H5m6-6-6 6 6 6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-paste" viewBox="0 0 24 24">
+        <path
+          d="M9 5H6a1 1 0 0 0-1 1v14h14V6a1 1 0 0 0-1-1h-3M9 3h6v4H9zM8 11h8m-8 4h6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.65"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24">
+        <path
+          d="M4 6h16v14H4zM8 4v4m8-4v4M4 10h16m-11 5 2 2 4-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.65"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+    </svg>
+    <header class="top">
+      <div class="wrap bar">
+        <div class="brand">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="9" fill="#193fc9" />
+            <path
+              d="M11 7h10l5 5v17H11zM21 7v6h5m-12 8 3 3 6-7"
+              fill="none"
+              stroke="#fffefa"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          >FristFinder
+        </div>
+        <div class="actions">
+          <span class="offline">Offline</span><button class="btn quiet" id="how">How it works</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero">
+        <div class="eyebrow">For international students · German university letters</div>
+        <h1>Find the date that matters.</h1>
+        <p>Select a finding to check its German source. Save a deadline only after you verify it.</p>
+      </section>
+      <div class="demos">
+        <span class="demo-label" id="demo-label">Sample letters</span>
+        <div class="segments" role="group" aria-labelledby="demo-label" id="demos">
+          <button class="btn" id="demo-0" data-demo="0" aria-pressed="true">Enrollment</button>
+          <button class="btn" id="demo-1" data-demo="1" aria-pressed="false">Payment</button>
+          <button class="btn" id="demo-2" data-demo="2" aria-pressed="false">Ambiguity</button>
+        </div>
+      </div>
+      <div class="grid">
+        <section class="panel" aria-labelledby="source-title">
+          <div class="head">
+            <div>
+              <div class="panel-index">01 / Source</div>
+              <h2 id="source-title"><label for="letter">German letter</label></h2>
+            </div>
+            <div class="actions">
+              <button class="btn quiet" id="reset">Reset</button
+              ><button class="btn quiet" id="clear">Clear</button
+              ><button class="btn" id="paste">
+                <svg aria-hidden="true"><use href="#i-paste" /></svg>Paste letter
+              </button>
+            </div>
+          </div>
+          <textarea
+            class="paper"
+            autocomplete="off"
+            id="letter"
+            lang="de"
+            spellcheck="false"
+            aria-describedby="source-note"
+            placeholder="Fügen Sie hier Ihren Brief ein …"
+          ></textarea>
+          <div class="tail meta" id="source-note">
+            Editable text · Analysis updates as you type. Reset restores the last selected demo.
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="results-title">
+          <div class="head">
+            <div>
+              <div class="panel-index">02 / Decisions</div>
+              <h2 id="results-title">Dates &amp; deadlines</h2>
+            </div>
+            <div class="meta" id="count"></div>
+          </div>
+          <ul class="list" id="results" aria-label="Findings in source order"></ul>
+          <div class="tail export">
+            <label
+              ><input id="verify" type="checkbox" disabled /> I checked this date against the
+              letter.</label
+            ><button class="btn primary" id="export" disabled>
+              <svg aria-hidden="true"><use href="#i-cal" /></svg>Save .ics
+            </button>
+            <p class="meta" id="selection">Choose a deadline above to enable verification.</p>
+          </div>
+        </section>
+      </div>
+      <p class="footnote">
+        No machine translation, uploads, or saved letter text. Findings can be incomplete. Always check
+        the original.
+      </p>
+      <div class="sr" role="status" id="status"></div>
+    </main>
+    <dialog id="method" aria-labelledby="method-title">
+      <h2 id="method-title">How FristFinder works</h2>
+      <p>
+        A small Naive Bayes model learns sentence roles from synthetic German examples in this browser.
+        A date needs matching wording and model support before it appears as a finding with a calendar
+        date. Select a finding to highlight its source. English hints are templates.
+      </p>
+      <p>
+        The tool does not calculate from receipt, assume a year or time zone, or decide whether a date
+        has passed. Conditional wording, multiple dates and relative periods can require review. Check
+        the original letter and any attachments. The model can miss deadlines.
+      </p>
+      <p>
+        Only a selected and verified deadline can be exported. The file contains one all-day calendar
+        item with a generic title and no letter text or alarm. Review findings and issue dates cannot be
+        exported.
+      </p>
+      <form method="dialog" class="dialog-foot"><button class="btn">Close</button></form>
+    </dialog>
+    <dialog id="paste-dialog" aria-labelledby="paste-title">
+      <h2 id="paste-title">Paste a German letter</h2>
+      <p id="paste-note">
+        Paste below using your device’s Paste command. This replaces the text in the editor.
+      </p>
+      <textarea
+        id="paste-text"
+        lang="de"
+        aria-label="German letter to paste"
+        aria-describedby="paste-note"
+        spellcheck="false"
+        autofocus
+      ></textarea>
+      <div class="dialog-foot">
+        <form method="dialog"><button class="btn">Cancel</button></form>
+        <button class="btn primary" id="paste-apply" disabled>Use letter</button>
+      </div>
+    </dialog>
+    <script src="engine.js"></script>
+    <script>
+      (() => {
+        "use strict";
+        const $ = (id) => document.getElementById(id);
+        const letter = $("letter"),
+          list = $("results"),
+          verify = $("verify"),
+          save = $("export"),
+          status = $("status");
+        const demos = [
+          {
+            name: "Default",
+            text: `Hochschule Lindenstadt
+Ausgestellt am 03.12.2026
+Betreff: Rückmeldung zum Sommersemester
+
+Bitte überweisen Sie den Semesterbeitrag bis zum 15.01.2027.
+
+Ihr Beratungstermin findet am 22. Januar 2027 statt.
+
+Reichen Sie den Versicherungsnachweis innerhalb von zwei Wochen nach Erhalt ein.`,
+          },
+          {
+            name: "Payment",
+            text: `Universität Rheinstadt
+Studierendensekretariat
+Ausgestellt am 01.12.2026
+
+Bitte zahlen Sie den Beitrag von 315,50 EUR bis zum 31.01.2027 auf das angegebene Konto.
+Die Immatrikulationsbescheinigung reichen Sie bitte bis spätestens 15. Februar 2027 im Studierendenbüro ein.
+Ihr Gespräch im Prüfungsamt findet am 20.01.2027 um 10:00 Uhr statt.
+Die Rückmeldung muss nicht vor dem 01.02.2027 erfolgen.`,
+          },
+          {
+            name: "Ambiguity",
+            text: `Technische Hochschule Nordtal
+Datum: 05.12.2026
+
+Bitte melden Sie sich bis Ende des Monats zurück.
+Der Antrag ist spätestens 31.02.2027 einzureichen.
+Zahlen Sie die Gebühr bis zum 10.01.2027 oder bis zum 20.01.2027.
+Senden Sie das Formular innerhalb von 14 Tagen nach Zustellung zurück.
+Bitte beachten Sie die Fristen in der Anlage.`,
+          },
+        ];
+        const short = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec",
+        ];
+        function format(n, len = 2) {
+          return String(n).padStart(len, "0");
+        }
+        function scan(text) {
+          const rows = Frist.analyze(text) || [];
+          return rows
+            .map((r) => {
+              const start = r.start,
+                end = r.start + r.quote.length;
+              let date = null;
+              const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(r.date || "");
+              if (m && r.role !== "action" && r.role !== "review") {
+                const y = +m[1],
+                  mo = +m[2],
+                  d = +m[3];
+                date = { y, m: mo, d, iso: format(y, 4) + format(mo) + format(d) };
+              }
+              let kind;
+              if (r.role === "due") kind = date ? "deadline" : "review";
+              else if (
+                r.role === "issued" ||
+                r.role === "appointment" ||
+                r.role === "action" ||
+                r.role === "review"
+              )
+                kind = r.role;
+              else kind = "review";
+              let reason;
+              if (kind === "review") reason = r.reason || "Needs manual review.";
+              else reason = r.hint || r.reason || "";
+              return { kind, start, end, date, reason };
+            })
+            .sort((a, b) => a.start - b.start);
+        }
+        let demo = 0,
+          items = [],
+          chosen = -1;
+        const labels = {
+          deadline: "Deadline",
+          review: "Review",
+          issued: "Issue date",
+          appointment: "Appointment",
+          action: "Action",
+        };
+        function el(tag, cls, value) {
+          const node = document.createElement(tag);
+          if (cls) node.className = cls;
+          if (value !== undefined) node.textContent = value;
+          return node;
+        }
+        function sync() {
+          const r = items[chosen],
+            ok = r?.kind === "deadline";
+          verify.disabled = !ok;
+          save.disabled = !ok || !verify.checked;
+          $("selection").textContent = ok
+            ? `Selected: ${r.date.d} ${short[r.date.m - 1]} ${r.date.y} · all-day calendar item`
+            : r
+              ? "This finding cannot be exported."
+              : "Choose a deadline above to enable verification.";
+        }
+        function choose(i) {
+          chosen = i;
+          verify.checked = false;
+          list
+            .querySelectorAll("button")
+            .forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+          sync();
+          const r = items[i];
+          letter.focus({ preventScroll: true });
+          letter.setSelectionRange(r.start, r.end);
+          if (matchMedia("(max-width:820px)").matches) letter.scrollIntoView({ block: "center" });
+          status.textContent = `${labels[r.kind]} selected in the source. ${r.reason}`;
+        }
+        function render() {
+          chosen = -1;
+          verify.checked = false;
+          const text = letter.value;
+          list.replaceChildren();
+          if (text.length > 20000) {
+            items = [];
+            $("count").textContent = "Input too long";
+            list.append(
+              el("li", "empty", "Please review one section at a time (up to 20,000 characters)."),
+            );
+            sync();
+            return;
+          }
+          items = scan(text);
+          $("count").textContent = `${items.length} ${items.length === 1 ? "finding" : "findings"}`;
+          if (!items.length)
+            list.append(
+              el(
+                "li",
+                "empty",
+                text.trim()
+                  ? "No supported date or timing wording found. Check the letter manually."
+                  : "Add a letter or choose a demo to begin.",
+              ),
+            );
+          items.forEach((r, i) => {
+            const li = el("li"),
+              b = el("button", `card ${r.kind}`),
+              date = el("span", "date"),
+              body = el("span");
+            b.type = "button";
+            b.id = `result-${i}`;
+            b.setAttribute("aria-pressed", "false");
+            date.append(
+              el("b", "", r.date ? format(r.date.d) : "—"),
+              el("small", "", r.date ? `${short[r.date.m - 1]} ${r.date.y}` : "Check"),
+            );
+            const flag = el("span", "flags"),
+              mark = el("span", "mark");
+            mark.setAttribute("aria-hidden", "true");
+            flag.append(mark, labels[r.kind]);
+            const match = el("span", "match", text.slice(r.start, r.end));
+            match.lang = "de";
+            body.append(flag, match, el("span", "reason", r.reason));
+            const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            const use = document.createElementNS(icon.namespaceURI, "use");
+            use.setAttribute("href", "#i-arrow");
+            icon.append(use);
+            icon.setAttribute("class", "arrow");
+            icon.setAttribute("aria-hidden", "true");
+            b.append(date, body, icon);
+            li.append(b);
+            list.append(li);
+            b.addEventListener("click", () => choose(i));
+          });
+          list.scrollTop = 0;
+          sync();
+        }
+        function load(text) {
+          letter.value = text;
+          letter.setSelectionRange(0, 0);
+          letter.scrollTop = 0;
+          render();
+          status.textContent = $("count").textContent;
+        }
+        function setDemo(i) {
+          demo = i;
+          document
+            .querySelectorAll("[data-demo]")
+            .forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.demo) === i)));
+          load(demos[i].text);
+        }
+        function custom(text) {
+          document
+            .querySelectorAll("[data-demo]")
+            .forEach((b) => b.setAttribute("aria-pressed", "false"));
+          load(text);
+        }
+        $("demos").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-demo]");
+          if (b) setDemo(Number(b.dataset.demo));
+        });
+        letter.addEventListener("input", () => {
+          document
+            .querySelectorAll("[data-demo]")
+            .forEach((b) => b.setAttribute("aria-pressed", "false"));
+          render();
+          status.textContent = $("count").textContent;
+        });
+        $("reset").onclick = () => setDemo(demo);
+        $("clear").onclick = () => {
+          custom("");
+          letter.focus();
+        };
+        $("how").onclick = () => $("method").showModal();
+        const pd = $("paste-dialog"),
+          pt = $("paste-text"),
+          apply = $("paste-apply");
+        $("paste").onclick = () => {
+          pt.value = "";
+          apply.disabled = true;
+          pd.showModal();
+        };
+        pt.oninput = () => {
+          apply.disabled = !pt.value.trim();
+        };
+        pd.onclose = () => {
+          pt.value = "";
+          apply.disabled = true;
+        };
+        apply.onclick = () => {
+          if (pt.value.trim()) {
+            custom(pt.value);
+            pd.close();
+            letter.focus();
+          }
+        };
+        verify.onchange = sync;
+        save.onclick = () => {
+          const r = items[chosen];
+          if (!verify.checked || r?.kind !== "deadline" || !r.date) return;
+          const uid = Array.from(crypto.getRandomValues(new Uint32Array(4)), (x) =>
+            x.toString(16).padStart(8, "0"),
+          ).join("");
+          const stamp = new Date().toISOString().replace(/[-:]|\.\d{3}/g, "");
+          const ics = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//FristFinder//Calendar Export//EN",
+            "BEGIN:VEVENT",
+            `UID:${uid}@fristfinder.invalid`,
+            `DTSTAMP:${stamp}`,
+            `DTSTART;VALUE=DATE:${r.date.iso}`,
+            "SUMMARY:Verified letter deadline",
+            "END:VEVENT",
+            "END:VCALENDAR",
+            "",
+          ].join("\r\n");
+          const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+          const a = el("a");
+          a.href = url;
+          a.download = "fristfinder-reminder.ics";
+          document.body.append(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+          status.textContent = "Calendar file prepared. Open it in your calendar to import the date.";
+        };
+        setDemo(0);
+      })();
+    </script>
+  </body>
+</html>
